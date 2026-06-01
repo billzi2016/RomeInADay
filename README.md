@@ -4,6 +4,27 @@
 
 ---
 
+## 环境安装
+
+**所有脚本统一使用 `rome3d` conda 环境（Python 3.11）。**
+
+```bash
+# 1. 创建环境
+conda create -n rome3d python=3.11 -y
+conda activate rome3d
+
+# 2. 核心依赖（定位 + 可视化）
+pip install faiss-cpu opencv-python numpy tqdm \
+            matplotlib requests plotly pyvista open3d
+
+# 3. NeRF / 3DGS 训练（可选，需要图片才能使用）
+pip install nerfstudio gsplat
+```
+
+> **注意**：open3d 不支持 Python 3.13+，需通过上述 conda 环境使用。
+
+---
+
 ## 数据集
 
 **Rome16K** 由 Cornell 大学发布（Li et al., ECCV 2010），包含罗马城市约 16,000 张 Flickr 图片的 SfM 重建结果，常用于大规模图像定位与三维重建研究。
@@ -59,13 +80,6 @@ Rome16K 的原始图片托管在 Flickr，需通过 Flickr API 下载。
 
 FAISS IVF-PQ 是当前大规模 SIFT 匹配的工业标准（Meta AI），在 4M 向量规模下单次查询 < 10ms。
 
-### 安装
-
-```bash
-python3 -m venv .venv && source .venv/bin/activate
-pip install faiss-cpu opencv-python numpy tqdm
-```
-
 ### 运行
 
 ```bash
@@ -91,7 +105,6 @@ results/poses.json                 # 成功定位的相机位姿（R, t, center�
 ### 可视化
 
 ```bash
-pip install matplotlib
 python scripts/visualize.py \
   --bundle Rome16K/bundle/bundle.db.out \
   --poses  results/poses.json \
@@ -107,6 +120,46 @@ python scripts/visualize.py \
 | `viz_3d.png` | 三维散点图（点云 + 相机位置） |
 
 > `visualize.py` 仅依赖 `matplotlib`，无需额外安装。`localize.py` 运行后才会生成 `poses.json`。
+
+### 多角度点云静图
+
+```bash
+python scripts/pointclouds.py   # 生成 11 张角度图到 pointclouds/
+```
+
+| 文件 | 视角 |
+|------|------|
+| `top.png` | 正俯视 |
+| `front/back.png` | 正前/后 |
+| `left/right.png` | 左/右侧 |
+| `iso_ne/nw/se/sw.png` | 四个等轴测方向 |
+| `low_front.png` / `high_oblique.png` | 低角度 / 高斜视 |
+
+### 交互式点云浏览器（浏览器）
+
+```bash
+python scripts/explore.py --out results/explore.html
+# 用 Chrome / Firefox 打开 results/explore.html
+```
+
+> 默认只显示城市点云（真实 RGB）。点击图例可叠加数据库相机或定位结果。
+
+### 交互式点云浏览器（原生窗口，全量无采样）
+
+```bash
+conda activate rome3d
+
+# 启动菜单（列出所有景点 + 预计加载时间）
+python scripts/open3d_viewer.py
+
+# 直接指定景点
+python scripts/open3d_viewer.py --scene colosseum   # 斗兽场（约 30 万点）
+python scripts/open3d_viewer.py --scene trevi       # 特莱维喷泉
+python scripts/open3d_viewer.py --scene vatican     # 圣彼得大教堂
+python scripts/open3d_viewer.py --scene all         # 全量 400 万点
+```
+
+窗口内操作：左键旋转 / 右键平移 / 滚轮缩放 / `+`-`-` 调点大小 / `R` 重置 / `Q` 退出
 
 ---
 
@@ -161,8 +214,11 @@ bash 3dgs/train.sh 0
 RomeInADay-Scratch/
 ├── Rome16K/               # 数据集
 ├── scripts/
-│   ├── localize.py         # 图像定位主脚本（FAISS + EPnP）
-│   ├── visualize.py        # 定位结果可视化（点云 + 相机 + 统计）
+│   ├── localize.py         # 图像定位（FAISS IVF-PQ + EPnP/RANSAC）
+│   ├── visualize.py        # 静态可视化（点云俯视 + 统计图）
+│   ├── pointclouds.py      # 多角度点云静图（11 个视角）
+│   ├── explore.py          # 交互式 HTML 点云（plotly，需 Chrome）
+│   ├── open3d_viewer.py    # 交互式原生窗口（open3d，全量无采样）
 │   ├── download_images.py  # Flickr 图片下载（需 PRO API Key）
 │   ├── bundle_to_colmap.py # Bundle → COLMAP 格式转换
 │   └── prepare_component.sh

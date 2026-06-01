@@ -2,6 +2,7 @@
 # NeRF 训练 (nerfstudio nerfacto) — MPS 兼容
 # 用法: bash nerf/train.sh <component_id>
 #   e.g. bash nerf/train.sh 0
+# 环境: conda activate rome3d
 
 set -e
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -13,7 +14,7 @@ echo "=== NeRF 训练: Component ${COMP} ==="
 echo "数据: $DATA_DIR"
 echo "输出: $OUT_DIR"
 
-ns-train nerfacto \
+conda run -n rome3d ns-train nerfacto \
   --data "$DATA_DIR" \
   --output-dir "$OUT_DIR" \
   --pipeline.model.use-appearance-embedding True \
@@ -25,7 +26,7 @@ ns-train nerfacto \
 
 echo ""
 echo "训练完成! 评估指标:"
-ns-eval \
+conda run -n rome3d ns-eval \
   --load-config "$OUT_DIR/nerfacto/$(ls -t "$OUT_DIR/nerfacto/" | head -1)/config.yml" \
   --output-path "$OUT_DIR/metrics.json"
 

@@ -18,7 +18,7 @@ echo "=== 准备 Component ${COMP} ==="
 
 # 1. 下载图片
 echo "[1/3] 从 Flickr 下载图片 → $IMAGES_DIR"
-python "$ROOT/scripts/download_images.py" \
+conda run -n rome3d python "$ROOT/scripts/download_images.py" \
   --list  "$BUNDLE_TXT" \
   --out   "$IMAGES_DIR" \
   --api-key "$API_KEY" \
@@ -27,7 +27,7 @@ python "$ROOT/scripts/download_images.py" \
 
 # 2. 转换格式
 echo "[2/3] 转换 Bundle → COLMAP → $COLMAP_DIR"
-python "$ROOT/scripts/bundle_to_colmap.py" \
+conda run -n rome3d python "$ROOT/scripts/bundle_to_colmap.py" \
   --bundle "$BUNDLE_OUT" \
   --list   "$BUNDLE_TXT" \
   --images "$IMAGES_DIR" \
@@ -35,7 +35,7 @@ python "$ROOT/scripts/bundle_to_colmap.py" \
 
 # 3. nerfstudio 数据预处理（验证格式）
 echo "[3/3] nerfstudio 格式校验"
-ns-process-data colmap \
+conda run -n rome3d ns-process-data colmap \
   --data "$COLMAP_DIR" \
   --output-dir "$COLMAP_DIR/ns_data" \
   --no-gpu

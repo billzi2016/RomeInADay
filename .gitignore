@@ -14,8 +14,9 @@ __pycache__/
 dist/
 build/
 
-# Results & outputs
-results/
+# Results & outputs (keep images, ignore text/json)
+results/*.txt
+results/*.json
 nerf/outputs/
 3dgs/outputs/
 nerf/renders/

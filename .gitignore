@@ -1,0 +1,34 @@
+# Dataset (too large for git)
+Rome16K/
+
+# Virtual environment
+.venv/
+env/
+venv/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+dist/
+build/
+
+# Results & outputs
+results/
+nerf/outputs/
+3dgs/outputs/
+nerf/renders/
+3dgs/renders/
+
+# nerfstudio
+outputs/
+renders/
+
+# macOS
+.DS_Store
+
+# Editor
+.idea/
+.vscode/
+*.swp

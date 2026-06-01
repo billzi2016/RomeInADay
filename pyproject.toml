@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.backends.legacy:build"
+
+[project]
+name = "rome-in-a-day"
+version = "0.1.0"
+description = "Rome16K scene understanding: image localization, NeRF, and 3DGS"
+requires-python = ">=3.10"
+
+dependencies = [
+    # Localization pipeline
+    "faiss-cpu>=1.7.4",
+    "opencv-python>=4.8",
+    "numpy>=1.24",
+    "tqdm>=4.65",
+    # Visualization
+    "matplotlib>=3.7",
+    # Flickr image downloader
+    "requests>=2.31",
+]
+
+[project.optional-dependencies]
+nerf = [
+    # NeRF + 3DGS via nerfstudio (nerfacto + splatfacto)
+    "nerfstudio>=1.1.0",
+    "gsplat>=1.0.0",
+]
+dev = [
+    "ruff>=0.4",
+    "pyright>=1.1",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
